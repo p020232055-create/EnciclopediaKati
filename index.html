@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enciclopedia de Lenguajes de Programación</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a192f, #1a1a2e);
+            color: #e0f7fa;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .header-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            margin-bottom: 30px;
+        }
+
+        .header-logos img {
+            height: 120px;
+            filter: drop-shadow(0 0 20px rgba(0, 180, 216, 0.8));
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #00b4d8, #00ff9d, #9d4edd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(0, 180, 216, 0.6);
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: #90e0ef;
+            margin-bottom: 40px;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .dna-section {
+            background: rgba(16, 42, 67, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            border: 3px solid #00b4d8;
+            box-shadow: 0 0 40px rgba(0, 180, 216, 0.4);
+            position: relative;
+        }
+
+        .control-panel {
+            background: rgba(16, 42, 67, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            border: 3px solid #9d4edd;
+            box-shadow: 0 0 40px rgba(157, 78, 221, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            color: #00ff9d;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ff9d;
+            padding-bottom: 10px;
+        }
+
+        #dnaVisualization {
+            width: 100%;
+            height: 500px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #00b4d8;
+            margin-bottom: 20px;
+            cursor: grab;
+        }
+
+        #dnaVisualization:active {
+            cursor: grabbing;
+        }
+
+        .dna-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .dna-btn {
+            background: rgba(0, 180, 216, 0.8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .dna-btn:hover {
+            background: rgba(0, 180, 216, 1);
+            transform: translateY(-2px);
+        }
+
+        .sequencing-panel {
+            background: rgba(30, 30, 46, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #00b4d8;
+        }
+
+        .language-sequence {
+            margin-bottom: 25px;
+        }
+
+        .sequence-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .language-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: contain;
+            background: white;
+            padding: 5px;
+        }
+
+        .sequence-title {
+            font-size: 1.8rem;
+            color: #00ff9d;
+            text-align: center;
+            width: 100%;
+        }
+
+        .gene {
+            margin: 12px 0;
+        }
+
+        .gene-name {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #caf0f8;
+        }
+
+        .gene-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gene-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .gene-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 3px black;
+        }
+
+        .code-example {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #00ff9d;
+        }
+
+        .code-example h4 {
+            color: #00ff9d;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .code-example pre {
+            color: #f8f8f2;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            overflow-x: auto;
+            background: #2d2d2d;
+            padding: 12px;
+            border-radius: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .language-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .lang-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-option:hover {
+            transform: translateY(-3px);
+            border-color: #00b4d8;
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .lang-option.active {
+            border-color: #00ff9d;
+            background: rgba(0, 255, 157, 0.15);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.4);
+        }
+
+        .lang-option img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 3px;
+        }
+
+        .lang-option div {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e0f7fa;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.4);
+        }
+
+        .action-btn.team {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+
+        .action-btn img {
+            height: 24px;
+        }
+
+        .team-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 47, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .team-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e3a5f, #0a192f);
+            border: 3px solid #ff6b6b;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 107, 107, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header img {
+            height: 80px;
+            margin-right: 20px;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            color: #ff6b6b;
+        }
+
+        .team-members {
+            margin: 30px 0;
+        }
+
+        .team-member {
+            padding: 15px;
+            margin: 12px 0;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #ff6b6b;
+            font-size: 1.1rem;
+        }
+
+        .close-modal {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .close-modal:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .info-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #00b4d8;
+        }
+
+        .info-section h3 {
+            color: #00b4d8;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .info-section ul {
+            color: #caf0f8;
+            line-height: 1.5;
+            padding-left: 20px;
+        }
+
+        .info-section li {
+            margin: 8px 0;
+            font-size: 0.9rem;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 2px solid #9d4edd;
+            margin-bottom: 20px;
+        }
+
+        .welcome-message h2 {
+            color: #00ff9d;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .welcome-message p {
+            color: #caf0f8;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .language-label {
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 0 0 3px black;
+            pointer-events: none;
+            text-align: center;
+            width: 80px;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panel {
+                max-height: none;
+            }
+            
+            #dnaVisualization {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-logos {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .header-logos img {
+                height: 80px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .language-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-logos">
+                <img src="cobaej.png" alt="COBAEJ" class="floating">
+                <img src="lobo.png" alt="Lobo" class="floating">
+            </div>
+            <h1>Enciclopedia de Lenguajes de Programación</h1>
+            <p class="subtitle">Explora el ADN de los lenguajes de programación</p>
+        </header>
+
+        <div class="app-container">
+            <div class="dna-section">
+                <h2 class="section-title">ADN DE LENGUAJES - DOBLE HÉLICE</h2>
+                <div id="dnaVisualization">
+                    <!-- La visualización ADN 3D se generará con Three.js -->
+                    <div class="dna-controls">
+                        <button class="dna-btn" id="resetView">Vista Inicial</button>
+                    </div>
+                </div>
+                
+                <div class="language-selector" id="languageSelector">
+                    <!-- Los 11 botones de lenguajes se generarán con JavaScript -->
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="sequencing-panel">
+                    <h2 class="section-title">INFORMACIÓN DEL LENGUAJE</h2>
+                    <div class="language-sequence" id="sequencingPanel">
+                        <div class="welcome-message">
+                            <h2>Bienvenido a la Enciclopedia de Lenguajes</h2>
+                            <p>Selecciona un lenguaje de programación para explorar sus características, usos y ejemplos de código. La visualización 3D muestra la relación entre los diferentes lenguajes en una estructura de ADN.</p>
+                            <p><strong>Instrucciones:</strong> Haz clic y arrastra para rotar la vista. Haz clic en cualquier nodo del ADN para seleccionar un lenguaje.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn team" id="teamBtn">
+                        <img src="cerezas.png" alt="Equipo">
+                        <span>Acerca del Equipo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal del Equipo -->
+    <div class="team-modal" id="teamModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <img src="cerezas.png" alt="Equipo">
+                <h2 class="modal-title">Nuestro Equipo</h2>
+            </div>
+            <div class="team-members">
+                <div class="team-member">Katia De Jesús Ornelas Langarica</div>
+                <div class="team-member">Evelin Aymar Langarica Torres</div>
+                <div class="team-member">Daniela Del Rosario Rios Topete</div>
+            </div>
+            <button class="close-modal" id="closeModal">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Datos completos de los 11 lenguajes de programación
+        const languages = [
+            {
+                id: 'swift',
+                name: 'Swift',
+                image: 'swift.png',
+                type: 'Alto nivel - Compilado',
+                characteristics: {
+                    level: { value: 90, color: '#FF6B35' },
+                    execution: { value: 20, color: '#00b4d8' },
+                    typing: { value: 15, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Sintaxis cercana al lenguaje humano',
+                        'Compilado: Se convierte a código máquina antes de ejecutarse',
+                        'Tipado estático: Verifica tipos en tiempo de compilación'
+                    ],
+                    caracteristicas: [
+                        'Desarrollo nativo y optimizado para dispositivos Apple',
+                        'Seguro y moderno con manejo automático de memoria',
+                        'Interoperabilidad con Objective-C'
+                    ],
+                    usos: [
+                        'Móvil: Aplicaciones iOS',
+                        'Escritorio: Aplicaciones macOS',
+                        'Wearables: watchOS, tvOS',
+                        'Servidores: Frameworks como Vapor'
+                    ]
+                },
+                code: `// Hola Mundo en Swift
+import Foundation
+
+func saludar(nombre: String) {
+    print("¡Hola, \\(nombre)!")
+}
+
+class Persona {
+    var nombre: String
+    
+    init(nombre: String) {
+        self.nombre = nombre
+    }
+    
+    func presentarse() {
+        print("Soy \\(nombre)")
+    }
+}
+
+let persona = Persona(nombre: "Ana")
+saludar(nombre: persona.nombre)
+persona.presentarse()`
+            },
+            {
+                id: 'ruby',
+                name: 'Ruby',
+                image: 'ruby.png',
+                type: 'Alto nivel - Interpretado',
+                characteristics: {
+                    level: { value: 85, color: '#CC342D' },
+                    execution: { value: 90, color: '#00b4d8' },
+                    typing: { value: 95, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Sintaxis muy legible y expresiva',
+                        'Interpretado: Ejecutado línea por línea por un intérprete',
+                        'Tipado dinámico: Los tipos se verifican en ejecución'
+                    ],
+                    caracteristicas: [
+                        'Filosofía de "felicidad del desarrollador"',
+                        'Productividad extrema con convenciones inteligentes',
+                        'Metaprogramación avanzada'
+                    ],
+                    usos: [
+                        'Web: Ruby on Rails (aplicaciones web completas)',
+                        'Scripting: Automatización de tareas',
+                        'DevOps: Herramientas como Chef, Puppet',
+                        'Prototipado rápido'
+                    ]
+                },
+                code: `# Hola Mundo en Ruby
+class Persona
+  attr_accessor :nombre
+  
+  def initialize(nombre)
+    @nombre = nombre
+  end
+  
+  def saludar
+    puts "¡Hola, #{@nombre}!"
+  end
+  
+  def presentarse
+    puts "Soy #{@nombre}"
+  end
+end
+
+persona = Persona.new("Carlos")
+persona.saludar
+persona.presentarse`
+            },
+            {
+                id: 'python',
+                name: 'Python',
+                image: 'python.png',
+                type: 'Alto nivel - Interpretado',
+                characteristics: {
+                    level: { value: 95, color: '#3776AB' },
+                    execution: { value: 95, color: '#00b4d8' },
+                    typing: { value: 98, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Sintaxis clara y minimalista',
+                        'Interpretado: Ejecutado por el intérprete Python',
+                        'Tipado dinámico: Flexible en tipos de datos'
+                    ],
+                    caracteristicas: [
+                        '"Baterías incluidas" - amplia biblioteca estándar',
+                        'Multiparadigma (orientado a objetos, funcional)',
+                        'Enfoque en legibilidad del código'
+                    ],
+                    usos: [
+                        'Ciencia de datos: Pandas, NumPy, análisis de datos',
+                        'Inteligencia Artificial: TensorFlow, PyTorch',
+                        'Web: Django, Flask (backend)',
+                        'Automatización: Scripts y herramientas DevOps',
+                        'Educación: Enseñanza de programación'
+                    ]
+                },
+                code: `# Hola Mundo en Python
+def saludar(nombre):
+    print(f"¡Hola, {nombre}!")
+
+class Persona:
+    def __init__(self, nombre):
+        self.nombre = nombre
+    
+    def presentarse(self):
+        print(f"Soy {self.nombre}")
+
+persona = Persona("María")
+saludar(persona.nombre)
+persona.presentarse()`
+            },
+            {
+                id: 'java',
+                name: 'Java',
+                image: 'java.png',
+                type: 'Alto nivel - Compilado a bytecode',
+                characteristics: {
+                    level: { value: 80, color: '#ED8B00' },
+                    execution: { value: 30, color: '#00b4d8' },
+                    typing: { value: 10, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Abstracción del hardware',
+                        'Compilado a bytecode: Compilado para la JVM',
+                        'Tipado estático: Verificación rigurosa de tipos'
+                    ],
+                    caracteristicas: [
+                        '"Write once, run anywhere" (multi-plataforma)',
+                        'Fuertemente orientado a objetos',
+                        'Gestión automática de memoria (Garbage Collector)'
+                    ],
+                    usos: [
+                        'Empresarial: Sistemas bancarios, ERP',
+                        'Móvil: Aplicaciones Android nativas',
+                        'Web Backend: Spring Boot, microservicios',
+                        'Big Data: Hadoop, procesamiento de datos'
+                    ]
+                },
+                code: `// Hola Mundo en Java
+public class Main {
+    public static void saludar(String nombre) {
+        System.out.println("¡Hola, " + nombre + "!");
+    }
+    
+    public static void main(String[] args) {
+        saludar("Mundo");
+    }
+}`
+            },
+            {
+                id: 'javascript',
+                name: 'JavaScript',
+                image: 'javascript.png',
+                type: 'Alto nivel - Interpretado/JIT',
+                characteristics: {
+                    level: { value: 85, color: '#F7DF1E' },
+                    execution: { value: 85, color: '#00b4d8' },
+                    typing: { value: 95, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Sintaxis accesible',
+                        'Interpretado/JIT: Ejecutado en navegadores o Node.js',
+                        'Tipado dinámico: Flexible pero propenso a errores'
+                    ],
+                    caracteristicas: [
+                        'Ejecución en el lado del cliente (navegador)',
+                        'Asíncrono y orientado a eventos',
+                        'Ecosistema masivo (npm, frameworks)'
+                    ],
+                    usos: [
+                        'Frontend Web: Interactividad en navegadores',
+                        'Backend: Node.js para servidores',
+                        'Móvil: React Native, Ionic',
+                        'Desktop: Electron (VS Code, Slack)'
+                    ]
+                },
+                code: `// Hola Mundo en JavaScript
+function saludar(nombre) {
+    console.log(\`¡Hola, \${nombre}!\`);
+}
+
+class Persona {
+    constructor(nombre) {
+        this.nombre = nombre;
+    }
+    
+    presentarse() {
+        console.log(\`Soy \${this.nombre}\`);
+    }
+}
+
+const persona = new Persona("Laura");
+saludar(persona.nombre);
+persona.presentarse();`
+            },
+            {
+                id: 'php',
+                name: 'PHP',
+                image: 'php.png',
+                type: 'Alto nivel - Interpretado',
+                characteristics: {
+                    level: { value: 75, color: '#777BB4' },
+                    execution: { value: 95, color: '#00b4d8' },
+                    typing: { value: 90, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Diseñado específicamente para web',
+                        'Interpretado: Ejecutado en el servidor',
+                        'Tipado dinámico: Flexible en tipos'
+                    ],
+                    caracteristicas: [
+                        'Integración nativa con HTML',
+                        'Fácil despliegue en hosting compartido',
+                        'Amplia adopción en CMS'
+                    ],
+                    usos: [
+                        'Web Dinámica: Sitios con contenido dinámico',
+                        'CMS: WordPress, Drupal, Joomla',
+                        'E-commerce: Magento, PrestaShop',
+                        'APIs: Servicios web REST'
+                    ]
+                },
+                code: `<?php
+// Hola Mundo en PHP
+class Persona {
+    public $nombre;
+    
+    public function __construct($nombre) {
+        $this->nombre = $nombre;
+    }
+    
+    public function saludar() {
+        echo "¡Hola, " . $this->nombre . "!";
+    }
+}
+
+$persona = new Persona("Roberto");
+$persona->saludar();
+?>`
+            },
+            {
+                id: 'html',
+                name: 'HTML',
+                image: 'html.png',
+                type: 'Lenguaje de marcado',
+                characteristics: {
+                    level: { value: 100, color: '#E34F26' },
+                    execution: { value: 100, color: '#00b4d8' },
+                    typing: { value: 100, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Lenguaje de marcado: No es de programación',
+                        'Declarativo: Describe estructura, no lógica',
+                        'Interpretado: Procesado por el navegador'
+                    ],
+                    caracteristicas: [
+                        'Define la estructura y contenido de páginas web',
+                        'Sistema de etiquetas anidadas',
+                        'Base fundamental de la web'
+                    ],
+                    usos: [
+                        'Páginas web: Todas las webs usan HTML',
+                        'Aplicaciones web: Estructura de apps',
+                        'Email HTML: Newsletters y correos',
+                        'Documentación: Visualización de contenidos'
+                    ]
+                },
+                code: `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Página Web</title>
+</head>
+<body>
+    <h1>¡Hola Mundo!</h1>
+    <p>Bienvenido a mi página web</p>
+</body>
+</html>`
+            },
+            {
+                id: 'css',
+                name: 'CSS',
+                image: 'css.png',
+                type: 'Lenguaje de estilos',
+                characteristics: {
+                    level: { value: 100, color: '#1572B6' },
+                    execution: { value: 100, color: '#00b4d8' },
+                    typing: { value: 100, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Lenguaje de estilos: No es de programación',
+                        'Declarativo: Describe apariencia visual',
+                        'Interpretado: Procesado por el navegador'
+                    ],
+                    caracteristicas: [
+                        'Controla presentación y diseño visual',
+                        'Separación entre contenido y diseño',
+                        'Sistema de cascada y herencia'
+                    ],
+                    usos: [
+                        'Estilos web: Diseño de sitios web',
+                        'Responsive design: Adaptación a móviles',
+                        'Animaciones: Efectos visuales en web',
+                        'UI/UX: Interfaces de usuario'
+                    ]
+                },
+                code: `/* Estilos CSS */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}`
+            },
+            {
+                id: 'c',
+                name: 'C',
+                image: 'c.png',
+                type: 'Nivel medio - Compilado',
+                characteristics: {
+                    level: { value: 40, color: '#A8B9CC' },
+                    execution: { value: 5, color: '#00b4d8' },
+                    typing: { value: 8, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Nivel medio: Entre bajo y alto nivel',
+                        'Compilado: Directamente a código máquina',
+                        'Tipado estático: Verificación en compilación'
+                    ],
+                    caracteristicas: [
+                        'Control granular del hardware y memoria',
+                        'Eficiencia y rendimiento máximo',
+                        'Portabilidad entre plataformas'
+                    ],
+                    usos: [
+                        'Sistemas operativos: Linux, Windows kernel',
+                        'Embebido: Microcontroladores, IoT',
+                        'Drivers: Controladores de hardware',
+                        'Compiladores: Desarrollo de otros lenguajes'
+                    ]
+                },
+                code: `// Hola Mundo en C
+#include <stdio.h>
+
+int main() {
+    printf("¡Hola, Mundo!\\n");
+    return 0;
+}`
+            },
+            {
+                id: 'cplusplus',
+                name: 'C++',
+                image: 'c++.png',
+                type: 'Nivel medio - Compilado',
+                characteristics: {
+                    level: { value: 50, color: '#00599C' },
+                    execution: { value: 8, color: '#00b4d8' },
+                    typing: { value: 12, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Nivel medio: Extensión de C con características de alto nivel',
+                        'Compilado: A código máquina nativo',
+                        'Tipado estático: Con verificación rigurosa'
+                    ],
+                    caracteristicas: [
+                        'Programación orientada a objetos',
+                        'Control manual de memoria',
+                        'Alto rendimiento y eficiencia'
+                    ],
+                    usos: [
+                        'Videojuegos: Motores como Unreal',
+                        'Sistemas: Navegadores, bases de datos',
+                        'Aplicaciones de rendimiento: Trading, simulaciones',
+                        'Gráficos: Software de diseño 3D'
+                    ]
+                },
+                code: `// Hola Mundo en C++
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "¡Hola, Mundo!" << endl;
+    return 0;
+}`
+            },
+            {
+                id: 'csharp',
+                name: 'C#',
+                image: 'ca.png',
+                type: 'Alto nivel - Compilado a IL',
+                characteristics: {
+                    level: { value: 80, color: '#239120' },
+                    execution: { value: 25, color: '#00b4d8' },
+                    typing: { value: 15, color: '#00ff9d' }
+                },
+                info: {
+                    tipo: [
+                        'Alto nivel: Sintaxis moderna y segura',
+                        'Compilado a IL: Compilado para .NET (CLR)',
+                        'Tipado estático: Con inferencia de tipos'
+                    ],
+                    caracteristicas: [
+                        'Desarrollo en ecosistema Microsoft',
+                        'Recolector de basura automático',
+                        'LINQ para consultas integradas'
+                    ],
+                    usos: [
+                        'Desktop: Aplicaciones Windows (WPF, WinForms)',
+                        'Videojuegos: Unity3D',
+                        'Web: ASP.NET (backend)',
+                        'Empresarial: Aplicaciones corporativas'
+                    ]
+                },
+                code: `// Hola Mundo en C#
+using System;
+
+class Program {
+    static void Main() {
+        Console.WriteLine("¡Hola, Mundo!");
+    }
+}`
+            }
+        ];
+
+        // Elementos DOM
+        const languageSelector = document.getElementById('languageSelector');
+        const sequencingPanel = document.getElementById('sequencingPanel');
+        const teamModal = document.getElementById('teamModal');
+        const teamBtn = document.getElementById('teamBtn');
+        const closeModal = document.getElementById('closeModal');
+        const resetViewBtn = document.getElementById('resetView');
+
+        let currentLanguage = null;
+        let scene, camera, renderer, dnaGroup, raycaster, mouse;
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let languageNodes = [];
+
+        // Generar los 11 botones de lenguajes con imágenes
+        languages.forEach(lang => {
+            const button = document.createElement('div');
+            button.className = 'lang-option';
+            button.innerHTML = `
+                <img src="${lang.image}" alt="${lang.name}">
+                <div>${lang.name}</div>
+            `;
+            button.addEventListener('click', () => selectLanguage(lang));
+            languageSelector.appendChild(button);
+        });
+
+        // Función para seleccionar lenguaje
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Actualizar panel de información
+            updateLanguageInfo(lang);
+            
+            // Encontrar y enfocar el nodo correspondiente en el ADN
+            const nodeIndex = languages.findIndex(l => l.id === lang.id);
+            if (nodeIndex !== -1 && languageNodes[nodeIndex]) {
+                focusOnNode(languageNodes[nodeIndex]);
+            }
+        }
+
+        // Actualizar panel de información del lenguaje
+        function updateLanguageInfo(lang) {
+            sequencingPanel.innerHTML = `
+                <div class="sequence-header">
+                    <img class="language-icon" src="${lang.image}" alt="${lang.name}">
+                    <div class="sequence-title">${lang.name}</div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Características Genéticas</h3>
+                    <div class="gene">
+                        <div class="gene-name">
+                            <span>Nivel de Abstracción</span>
+                            <span>${lang.characteristics.level.value}%</span>
+                        </div>
+                        <div class="gene-bar">
+                            <div class="gene-fill" style="width: ${lang.characteristics.level.value}%; background: ${lang.characteristics.level.color};"></div>
+                            <div class="gene-value">${lang.characteristics.level.value}%</div>
+                        </div>
+                    </div>
+                    <div class="gene">
+                        <div class="gene-name">
+                            <span>Modo de Ejecución</span>
+                            <span>${lang.characteristics.execution.value}%</span>
+                        </div>
+                        <div class="gene-bar">
+                            <div class="gene-fill" style="width: ${lang.characteristics.execution.value}%; background: ${lang.characteristics.execution.color};"></div>
+                            <div class="gene-value">${lang.characteristics.execution.value}%</div>
+                        </div>
+                    </div>
+                    <div class="gene">
+                        <div class="gene-name">
+                            <span>Sistema de Tipado</span>
+                            <span>${lang.characteristics.typing.value}%</span>
+                        </div>
+                        <div class="gene-bar">
+                            <div class="gene-fill" style="width: ${lang.characteristics.typing.value}%; background: ${lang.characteristics.typing.color};"></div>
+                            <div class="gene-value">${lang.characteristics.typing.value}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>¿Qué tipo de lenguaje es?</h3>
+                    <ul>
+                        ${lang.info.tipo.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>Características Principales</h3>
+                    <ul>
+                        ${lang.info.caracteristicas.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>Usos Comunes</h3>
+                    <ul>
+                        ${lang.info.usos.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+
+                ${lang.code ? `
+                <div class="code-example">
+                    <h4>Ejemplo de Código</h4>
+                    <pre>${lang.code}</pre>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // Visualización ADN Doble Hélice Interactiva
+        function initDNAVisualization() {
+            const container = document.getElementById('dnaVisualization');
+            
+            // Escena
+            scene = new THREE.Scene();
+            
+            // Cámara
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            
+            // Renderizador
+            renderer = new THREE.WebGLRenderer({ 
+                alpha: true, 
+                antialias: true 
+            });
+            
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            // Raycaster para detectar clics
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            // Fondo espacial
+            const starsGeometry = new THREE.BufferGeometry();
+            const starsCount = 2000;
+            const positions = new Float32Array(starsCount * 3);
+            
+            for (let i = 0; i < starsCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 1000;
+            }
+            
+            starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const starsMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.5,
+                transparent: true,
+                opacity: 0.6
+            });
+            const starField = new THREE.Points(starsGeometry, starsMaterial);
+            scene.add(starField);
+
+            // Grupo principal del ADN
+            dnaGroup = new THREE.Group();
+            scene.add(dnaGroup);
+
+            // Parámetros de la doble hélice
+            const radius = 2;
+            const height = 12;
+            const turns = 3;
+            const segments = 100;
+
+            // Crear doble hélice
+            const helixPoints1 = [];
+            const helixPoints2 = [];
+            
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const angle = t * Math.PI * 2 * turns;
+                const y = (t - 0.5) * height;
+                
+                // Primera hélice
+                const x1 = Math.cos(angle) * radius;
+                const z1 = Math.sin(angle) * radius;
+                helixPoints1.push(new THREE.Vector3(x1, y, z1));
+                
+                // Segunda hélice (opuesta)
+                const x2 = Math.cos(angle + Math.PI) * radius;
+                const z2 = Math.sin(angle + Math.PI) * radius;
+                helixPoints2.push(new THREE.Vector3(x2, y, z2));
+            }
+
+            // Crear geometrías de las hélices
+            const helixGeometry1 = new THREE.BufferGeometry().setFromPoints(helixPoints1);
+            const helixGeometry2 = new THREE.BufferGeometry().setFromPoints(helixPoints2);
+            
+            const helixMaterial = new THREE.LineBasicMaterial({
+                color: 0x00b4d8,
+                linewidth: 2
+            });
+
+            const helix1 = new THREE.Line(helixGeometry1, helixMaterial);
+            const helix2 = new THREE.Line(helixGeometry2, helixMaterial);
+            dnaGroup.add(helix1);
+            dnaGroup.add(helix2);
+
+            // Crear conexiones entre hélices (escalones del ADN)
+            const connectionMaterial = new THREE.LineBasicMaterial({
+                color: 0x00ff9d,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            for (let i = 0; i <= segments; i += 4) {
+                const points = [];
+                points.push(helixPoints1[i]);
+                points.push(helixPoints2[i]);
+                
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                const connection = new THREE.Line(geometry, connectionMaterial);
+                dnaGroup.add(connection);
+            }
+
+            // Crear nodos de lenguajes
+            languageNodes = [];
+
+            languages.forEach((lang, index) => {
+                const t = index / (languages.length - 1);
+                const angle = t * Math.PI * 2 * turns;
+                const y = (t - 0.5) * height;
+                
+                // Posicionar en la primera hélice
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+
+                // Crear esfera del lenguaje
+                const sphereGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+                const sphereMaterial = new THREE.MeshPhongMaterial({
+                    color: lang.characteristics.level.color,
+                    emissive: lang.characteristics.level.color,
+                    emissiveIntensity: 0.3
+                });
+
+                const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+                sphere.position.set(x, y, z);
+                sphere.userData = { language: lang };
+                dnaGroup.add(sphere);
+                languageNodes.push(sphere);
+
+                // Crear etiqueta de texto para el lenguaje
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'language-label';
+                labelDiv.textContent = lang.name;
+                labelDiv.style.left = '50%';
+                labelDiv.style.top = '50%';
+                container.appendChild(labelDiv);
+
+                // Actualizar posición de la etiqueta en cada frame
+                sphere.userData.label = labelDiv;
+            });
+
+            // Sistema de iluminación
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 5);
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0x00b4d8, 0.5, 50);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            // Configurar cámara
+            camera.position.set(8, 2, 8);
+            camera.lookAt(0, 0, 0);
+
+            // Event Listeners para interacción
+            container.addEventListener('mousedown', onMouseDown);
+            container.addEventListener('mousemove', onMouseMove);
+            container.addEventListener('mouseup', onMouseUp);
+            container.addEventListener('click', onCanvasClick);
+
+            // Animación
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Rotación automática del ADN (solo si no está siendo arrastrado)
+                if (!isDragging) {
+                    dnaGroup.rotation.y += 0.005;
+                }
+
+                // Animación de nodos (flotación suave)
+                languageNodes.forEach((node, index) => {
+                    const time = Date.now() * 0.001;
+                    const float = Math.sin(time * 2 + index) * 0.1;
+                    node.position.y += float * 0.005;
+                    
+                    // Actualizar posición de etiquetas
+                    if (node.userData.label) {
+                        const vector = new THREE.Vector3();
+                        vector.setFromMatrixPosition(node.matrixWorld);
+                        vector.project(camera);
+                        
+                        const x = (vector.x * 0.5 + 0.5) * container.clientWidth;
+                        const y = (-(vector.y * 0.5) + 0.5) * container.clientHeight;
+                        
+                        node.userData.label.style.left = `${x}px`;
+                        node.userData.label.style.top = `${y}px`;
+                    }
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Redimensionado
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // Funciones de interacción con el mouse
+        function onMouseDown(event) {
+            isDragging = true;
+            previousMousePosition = {
+                x: event.clientX,
+                y: event.clientY
+            };
+            
+            document.getElementById('dnaVisualization').style.cursor = 'grabbing';
+        }
+
+        function onMouseMove(event) {
+            if (!isDragging) return;
+            
+            const deltaMove = {
+                x: event.clientX - previousMousePosition.x,
+                y: event.clientY - previousMousePosition.y
+            };
+            
+            // Rotar el ADN según el movimiento del mouse
+            dnaGroup.rotation.y += deltaMove.x * 0.01;
+            dnaGroup.rotation.x += deltaMove.y * 0.01;
+            
+            previousMousePosition = {
+                x: event.clientX,
+                y: event.clientY
+            };
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            document.getElementById('dnaVisualization').style.cursor = 'grab';
+        }
+
+        function onCanvasClick(event) {
+            // Calcular posición normalizada del mouse
+            const rect = document.getElementById('dnaVisualization').getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            // Actualizar raycaster
+            raycaster.setFromCamera(mouse, camera);
+            
+            // Buscar intersecciones con los nodos del lenguaje
+            const intersects = raycaster.intersectObjects(languageNodes);
+            
+            if (intersects.length > 0) {
+                const selectedNode = intersects[0].object;
+                const lang = selectedNode.userData.language;
+                
+                // Seleccionar el lenguaje
+                selectLanguageFromNode(lang);
+                
+                // Enfocar el nodo
+                focusOnNode(selectedNode);
+            }
+        }
+
+        function selectLanguageFromNode(lang) {
+            currentLanguage = lang;
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.querySelector('div').textContent === lang.name) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Actualizar panel de información
+            updateLanguageInfo(lang);
+        }
+
+        function focusOnNode(node) {
+            // Animación para acercar la cámara al nodo seleccionado
+            const targetPosition = new THREE.Vector3();
+            node.getWorldPosition(targetPosition);
+            
+            // Mover la cámara hacia el nodo
+            const startPosition = camera.position.clone();
+            const startTime = Date.now();
+            const duration = 1000; // 1 segundo
+            
+            function animateCamera() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Interpolación suave
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                // Nueva posición (más cerca del nodo pero con un poco de perspectiva)
+                const newPosition = new THREE.Vector3();
+                newPosition.lerpVectors(
+                    startPosition,
+                    new THREE.Vector3(
+                        targetPosition.x * 1.5,
+                        targetPosition.y * 1.5,
+                        targetPosition.z * 1.5
+                    ),
+                    easeProgress
+                );
+                
+                camera.position.copy(newPosition);
+                camera.lookAt(0, 0, 0);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateCamera);
+                }
+            }
+            
+            animateCamera();
+        }
+
+        function resetCamera() {
+            // Animación para regresar a la vista inicial
+            const startPosition = camera.position.clone();
+            const targetPosition = new THREE.Vector3(8, 2, 8);
+            const startTime = Date.now();
+            const duration = 1000;
+            
+            function animateCamera() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Interpolación suave
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                camera.position.lerpVectors(startPosition, targetPosition, easeProgress);
+                camera.lookAt(0, 0, 0);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animateCamera);
+                }
+            }
+            
+            animateCamera();
+        }
+
+        // Event Listeners
+        teamBtn.addEventListener('click', () => {
+            teamModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            teamModal.classList.remove('active');
+        });
+
+        resetViewBtn.addEventListener('click', resetCamera);
+
+        teamModal.addEventListener('click', (e) => {
+            if (e.target === teamModal) {
+                teamModal.classList.remove('active');
+            }
+        });
+
+        // Inicializar visualización
+        window.addEventListener('load', () => {
+            initDNAVisualization();
+            // Seleccionar Python por defecto
+            const pythonLang = languages.find(lang => lang.id === 'python');
+            if (pythonLang) {
+                selectLanguage(pythonLang);
+                // Activar el botón de Python
+                document.querySelector('.lang-option:nth-child(3)').classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
